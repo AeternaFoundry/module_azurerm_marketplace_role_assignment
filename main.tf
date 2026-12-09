@@ -10,5 +10,14 @@ resource "azurerm_marketplace_role_assignment" "marketplace_role_assignments" {
   role_definition_id                     = each.value.role_definition_id
   role_definition_name                   = each.value.role_definition_name
   skip_service_principal_aad_check       = each.value.skip_service_principal_aad_check
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+    }
+  }
 }
 
