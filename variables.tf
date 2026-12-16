@@ -61,6 +61,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.marketplace_role_assignments : (
+        v.delegated_managed_identity_resource_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.delegated_managed_identity_resource_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.marketplace_role_assignments : (
         v.description == null || (length(v.description) > 0)
       )
     ])
@@ -80,8 +88,7 @@ EOT
         v.condition_version == null || (contains(["1.0", "2.0"], v.condition_version))
       )
     ])
-    error_message = "must be one of: 1.0, 2.0"
+    error_message = "must be one of: \"1.0\", \"2.0\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
